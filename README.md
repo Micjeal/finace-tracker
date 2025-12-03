@@ -70,7 +70,7 @@ We use **GitHub Actions** (or AWS CodePipeline) for automation.
 - **Storage**: Always store `original_amount`, `original_currency`, `converted_amount` (in user's base), and `exchange_rate_used`.
 - **Updates**: Rates are cached. Historical transactions are NOT auto-updated when rates change.
 
-## 5. AI Integration (Amazon Q)
+## 5. AI Integration 
 
-- **Setup**: Connect Amazon Q to a read-only view of the DynamoDB data (via Glue/Athena or direct connector if available).
-- **Usage**: Backend exposes a proxy endpoint `/api/ask-q` that relays user questions to Amazon Q client, enforcing tenant isolation.
+- **Setup**: Connect an model to a read-only view of the DynamoDB data (via Glue/Athena or direct connector if available).
+- **Usage**: Backend exposes a proxy endpoint `/api/ask-q` that relays user questions to an model client, enforcing tenant isolation.
