@@ -1,0 +1,23 @@
+{
+  "aws": {
+    "region": "us-east-1",
+    "apiEndpoint": "https://your-api-id.execute-api.us-east-1.amazonaws.com/dev",
+    "cognito": {
+      "userPoolId": "us-east-1_xxxxxxxxx",
+      "userPoolClientId": "xxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "identityPoolId": "us-east-1:xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+    },
+    "s3": {
+      "bucketName": "finance-tracker-receipts-dev-xxxxxxxx"
+    }
+  },
+  "features": {
+    "currencyConversion": true,
+    "receiptUpload": true,
+    "aiInsights": false
+  },
+  "defaultCurrency": "USD",
+  "supportedCurrencies": [
+    "USD", "EUR", "GBP", "JPY", "CAD", "AUD", "CHF", "CNY", "INR", "BRL"
+  ]
+}

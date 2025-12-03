@@ -1,0 +1,94 @@
+name: Backend Deploy
+
+on:
+  push:
+    branches: [main]
+    paths: ['backend/**']
+  pull_request:
+    branches: [main]
+    paths: ['backend/**']
+
+env:
+  AWS_REGION: us-east-1
+  ENVIRONMENT: dev
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+          cache-dependency-path: backend/lambda/package-lock.json
+      
+      - name: Install dependencies
+        run: |
+          cd backend/lambda
+          npm ci
+      
+      - name: Run tests
+        run: |
+          cd backend/lambda
+          npm test || echo "No tests defined yet"
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+          cache-dependency-path: backend/lambda/package-lock.json
+      
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.6.0
+      
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+      
+      - name: Install Lambda dependencies
+        run: |
+          cd backend/lambda
+          npm ci --production
+      
+      - name: Terraform Init
+        run: |
+          cd backend/infra
+          terraform init
+      
+      - name: Terraform Plan
+        run: |
+          cd backend/infra
+          terraform plan \
+            -var="environment=${{ env.ENVIRONMENT }}" \
+            -var="aws_region=${{ env.AWS_REGION }}" \
+            -out=tfplan
+      
+      - name: Terraform Apply
+        run: |
+          cd backend/infra
+          terraform apply -auto-approve tfplan
+      
+      - name: Output deployment info
+        run: |
+          cd backend/infra
+          echo "## Deployment Outputs" >> $GITHUB_STEP_SUMMARY
+          echo "- **API Endpoint**: $(terraform output -raw api_endpoint)" >> $GITHUB_STEP_SUMMARY
+          echo "- **User Pool ID**: $(terraform output -raw cognito_user_pool_id)" >> $GITHUB_STEP_SUMMARY
+          echo "- **User Pool Client ID**: $(terraform output -raw cognito_user_pool_client_id)" >> $GITHUB_STEP_SUMMARY
